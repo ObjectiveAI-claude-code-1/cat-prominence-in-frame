@@ -1,0 +1,148 @@
+{
+  "type": "scalar.function",
+  "input_schema": {
+    "type": "object",
+    "description": "A photograph containing at least one cat whose subject prominence will be evaluated.",
+    "properties": {
+      "photograph": {
+        "type": "image",
+        "description": "The photograph to evaluate. The image should contain at least one cat. The function will assess how prominently the cat occupies and commands the frame — its scale within the frame, the intent behind its positioning, and its visual dominance over the surroundings."
+      }
+    },
+    "required": [
+      "photograph"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.photograph"
+            },
+            {
+              "type": "text",
+              "text": "Look at the cat in this photograph. How much of the frame does the cat physically occupy?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat fills a generous portion of the frame — it is large and impossible to miss, taking up enough of the image to announce itself as the clear subject."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat takes up a moderate amount of space — it is visible but does not dominate the frame, sharing the image with its surroundings."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is small in the frame — it occupies only a tiny fraction of the image, and you would need to look carefully or zoom in to appreciate it."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.5 + output['scores'][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "developer",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are evaluating the compositional placement of cats in photographs. Focus on where the cat is positioned relative to the frame's edges and natural focal points. Consider whether the framing feels intentional or accidental."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.photograph"
+            },
+            {
+              "type": "text",
+              "text": "Does the cat's position in this photograph feel deliberate — as though the photographer composed the frame around the cat on purpose?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "Yes, the cat is positioned at a natural point of visual emphasis. It feels purposefully placed within the frame, as though the photographer aimed the camera at the cat with clear intent. The cat's body is comfortably contained and well-composed within the borders."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Somewhat. The cat's position is passable but not strongly composed — it is not at an extreme edge, but it does not feel like the frame was built around its presence either."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "No, the cat feels incidental to the composition. It is pushed to an extreme edge, awkwardly cropped, or positioned as though it wandered into a photograph that was framed for something else."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.5 + output['scores'][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "I'm going to show you a photograph that contains a cat. When you look at this image, tell me: does the cat feel like the dominant presence — the gravitational center of the image — or does the environment around it overwhelm or dwarf the cat?"
+            },
+            {
+              "$jmespath": "input.photograph"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat is the dominant presence in this photograph. Everything else — the background, the furniture, the space around it — recedes and feels like context. The cat is the gravitational center, and my attention lands on it immediately and naturally."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is present but shares visual weight with its surroundings. The environment does not completely overwhelm the cat, but it competes for attention — the photograph feels like it is partly about the scene and partly about the cat."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is dwarfed by its surroundings. The environment — the room, the landscape, the objects around it — overwhelms the cat's presence. This feels like a photograph of a place that happens to contain a cat, not a photograph of a cat."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.5 + output['scores'][2] * 0.0"
+      }
+    }
+  ],
+  "description": "Scores how prominently a cat registers as the subject of a photograph. Evaluates the cat's scale in the frame, the deliberateness of its positioning, and its visual dominance over surroundings. Scores high when the cat is large, well-placed, and unmistakably the point of the image; low when small, marginal, or lost in the scene."
+}
